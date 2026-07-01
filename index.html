@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projeto Planimétrico</title>
+    
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="leaflet/leaflet.css">
+    
+    <!-- Custom Style CSS -->
+    <link rel="stylesheet" href="style.css?v=12.2">
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- BARRA DE NAVEGAÇÃO LATERAL GLOBAL -->
+        <nav class="main-nav">
+            <div class="nav-logo">
+                <i class="fa-solid fa-earth-americas"></i>
+                <div class="logo-text">
+                    <h2>Projeto</h2>
+                    <span>Planimétrico</span>
+                </div>
+            </div>
+            <div class="nav-menu">
+                <button class="nav-item active" data-tab="tab-landing" title="Apresentação institucional">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Início</span>
+                </button>
+                <button class="nav-item" data-tab="tab-dashboard" title="Dashboard estatístico geral">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-tab="tab-webgis" title="Mapeador e planilha planimétrica">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span>WebGIS Mapeador</span>
+                </button>
+                <button class="nav-item" data-tab="tab-processes" title="Controle de processos administrativos">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Processos</span>
+                </button>
+            </div>
+            <div class="nav-footer">
+                <span class="version-lbl">v2.0-SEMED</span>
+            </div>
+        </nav>
+
+        <!-- ÁREA DE CONTEÚDO PRINCIPAL (SPAs) -->
+        <div class="main-content-wrapper">
+            
+            <!-- ABA 1: LANDING PAGE -->
+            <div class="tab-pane active" id="tab-landing">
+                <div class="landing-container">
+                    <section class="landing-hero">
+                        <div class="hero-content">
+                            <div class="hero-badge"><i class="fa-solid fa-graduation-cap"></i> SEMED Geoprocessamento</div>
+                            <h1>Mapeamento Planimétrico e Regularização Escolar</h1>
+                            <p>Plataforma técnica para vetorização espacial de lotes, cálculo automatizado de divisas, confecção de memoriais descritivos e homologação territorial das escolas municipais.</p>
+                            <div class="hero-actions">
+                                <button class="btn btn-primary btn-lg" onclick="switchMainTab('tab-webgis')">
+                                    <i class="fa-solid fa-map-location-dot"></i> Acessar Mapeador WebGIS
+                                </button>
+                                <button class="btn btn-secondary btn-lg" onclick="switchMainTab('tab-dashboard')">
+                                    <i class="fa-solid fa-chart-pie"></i> Ver Estatísticas da Rede
+                                </button>
+                            </div>
+                        </div>
+                        <div class="hero-visual">
+                            <div class="visual-card">
+                                <div class="visual-globe-box">
+                                    <i class="fa-solid fa-earth-americas visual-globe"></i>
+                                </div>
+                                <div class="visual-stats-row">
+                                    <div class="v-stat">
+                                        <span class="v-val" id="landing-count-lotes">—</span>
+                                        <span class="v-lbl">Escolas</span>
+                                    </div>
+                                    <div class="v-stat">
+                                        <span class="v-val" id="landing-count-area">—</span>
+                                        <span class="v-lbl">Hectares</span>
+                                    </div>
+                                </div>
+                                <div class="visual-status"><span class="pulse-dot"></span> Servidor Conectado</div>
+                            </div>
+                        </div>
+                    </section>
+                    
+                    <section class="landing-features">
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="fa-solid fa-file-import"></i></div>
+                            <h3>1. Importação Espacial</h3>
+                            <p>Envie arquivos GeoPackage (.gpkg) ou Shapefiles (.zip) diretamente e visualize-os sobrepostas a fotos de satélite.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="fa-solid fa-draw-polygon"></i></div>
+                            <h3>2. Vetorização Dinâmica</h3>
+                            <p>Desenhe o contorno do lote no mapa interativo ou insira as coordenadas UTM/Geográficas manualmente com facilidade.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="fa-solid fa-calculator"></i></div>
+                            <h3>3. Planimetria e Azimutes</h3>
+                            <p>Cálculo em tempo real de distâncias de trecho, azimutes de quadrícula, áreas ($m^2$ e $ha$) e perímetro.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="fa-solid fa-file-signature"></i></div>
+                            <h3>4. Memorial &amp; Planta A4</h3>
+                            <p>Geração imediata de memorial descritivo conforme as normas técnicas, exportação em DXF, KML, CSV e Planta Técnica em PDF.</p>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- ABA 2: DASHBOARD ESTATÍSTICO -->
+            <div class="tab-pane" id="tab-dashboard">
+                <div class="dashboard-container">
+                    <header class="dashboard-header">
+                        <h2><i class="fa-solid fa-chart-line"></i> Painel de Análise Territorial da Rede</h2>
+                        <div class="dashboard-status-indicator">
+                            <span id="dashboard-data-source-badge" class="data-badge real"><i class="fa-solid fa-database"></i> Dados Reais</span>
+                        </div>
+                    </header>
+                    
+                    <!-- Smart Insights Card -->
+                    <div class="smart-insight-card">
+                        <div class="insight-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                        <div class="insight-content">
+                            <h4>Diagnóstico Espacial Automatizado</h4>
+                            <p id="smart-insight-text">Carregando diagnósticos sobre o território escolar...</p>
+                        </div>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-title">Escolas Mapeadas</span>
+                                <i class="fa-solid fa-school kpi-icon"></i>
+                            </div>
+                            <div class="kpi-value" id="kpi-total-lotes">0</div>
+                            <div class="kpi-desc">Unidades escolares registradas</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-title">Área Total Vetorizada</span>
+                                <i class="fa-solid fa-chart-area kpi-icon"></i>
+                            </div>
+                            <div class="kpi-value"><span id="kpi-total-area">0,00</span> <span class="kpi-unit">ha</span></div>
+                            <div class="kpi-desc">Área mapeada acumulada</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-title">Processos Concluídos</span>
+                                <i class="fa-solid fa-circle-check kpi-icon icon-green"></i>
+                            </div>
+                            <div class="kpi-value" id="kpi-processos-concluidos">0</div>
+                            <div class="kpi-desc">Lotes com regularização concluída</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-title">Processos Pendentes / Campo</span>
+                                <i class="fa-solid fa-clock-rotate-left kpi-icon icon-yellow"></i>
+                            </div>
+                            <div class="kpi-value" id="kpi-processos-analise">0</div>
+                            <div class="kpi-desc">Processos em andamento ou pendência</div>
+                        </div>
+                    </div>
+
+                    <!-- Seção de Gráficos -->
+                    <div class="charts-grid">
+                        <div class="chart-box">
+                            <h3>Distribuição de Processos por Status</h3>
+                            <div id="status-chart" class="chart-container"></div>
+                        </div>
+                        <div class="chart-box">
+                            <h3>Área Mapeada por Fuso UTM (Hectares)</h3>
+                            <div id="utm-chart" class="chart-container"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 3: WEBGIS OPERACIONAL (LAYOUT ORIGINAL REORGANIZADO) -->
+            <div class="tab-pane" id="tab-webgis">
+                <!-- HEADER INSTITUCIONAL -->
+                <header class="app-header">
+                    <div class="logo-area">
+                        <i class="fa-solid fa-earth-americas brand-icon"></i>
+                        <div class="brand-text">
+                            <h1>Projeto Planimétrico</h1>
+                            <span class="sub-brand">Secretaria Municipal de Educação &bull; Geoprocessamento</span>
+                        </div>
+                    </div>
+                    <div class="project-info-bar">
+                        <div class="info-field">
+                            <label for="project-name-input">Imóvel/Escola</label>
+                            <input type="text" id="project-name-input" placeholder="Nome do Imóvel Escolar" value="Carregando...">
+                        </div>
+                        <div class="info-field">
+                            <label for="project-label-input">Código/Rótulo</label>
+                            <input type="text" id="project-label-input" placeholder="Código" value="NE-001">
+                        </div>
+                        <div class="info-field address-field">
+                            <label for="project-address-input">Endereço/Localização</label>
+                            <input type="text" id="project-address-input" placeholder="Endereço Completo" value="Endereço do Imóvel">
+                        </div>
+                        <div class="info-field">
+                            <label for="basemap-select">Mapa Base</label>
+                            <select id="basemap-select">
+                                <option value="googleSat" selected>Google Satélite</option>
+                                <option value="esriSat">ESRI Satélite</option>
+                                <option value="osm">OpenStreetMap</option>
+                            </select>
+                        </div>
+                        <div class="info-field label-checkbox-field" style="margin-left: 5px;">
+                            <label for="toggle-labels-checkbox">Sobreposição</label>
+                            <div style="display: flex; align-items: center; gap: 6px; height: 25px;">
+                                <input type="checkbox" id="toggle-labels-checkbox" checked style="width: 14px; height: 14px; cursor: pointer;">
+                                <span style="font-size: 12px; color: #f0f6fc; font-weight: 500; cursor: pointer;" onclick="document.getElementById('toggle-labels-checkbox').click()">Rótulos</span>
+                            </div>
+                        </div>
+                        <button id="save-metadata-btn" class="btn btn-primary btn-sm" title="Salvar informações no GeoPackage">
+                            <i class="fa-regular fa-floppy-disk"></i> Salvar
+                        </button>
+                    </div>
+                </header>
+
+                <!-- MAIN LAYOUT DO MAPEADOR -->
+                <main class="app-main">
+                    
+                    <!-- BARRA LATERAL ESQUERDA (CONFIGURAÇÕES E BIBLIOTECA) -->
+                    <aside class="sidebar" id="sidebar">
+                        <button class="toggle-sidebar-btn" id="toggle-sidebar-btn" title="Recolher Painel">
+                            <i class="fa-solid fa-chevron-left" id="sidebar-toggle-icon"></i>
+                        </button>
+                        
+                        <div class="sidebar-content">
+                            
+                            <!-- SEÇÃO: IMPORTAÇÃO VETORIAL -->
+                            <section class="sidebar-section">
+                                <h2><i class="fa-solid fa-file-import icon-blue"></i> Importação Vetorial</h2>
+                                <div class="upload-area">
+                                    <label for="file-upload" class="upload-label">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                                        <span>Arraste ou clique para enviar</span>
+                                        <small>GeoPackage (.gpkg) ou Shapefile (.zip)</small>
+                                    </label>
+                                    <input type="file" id="file-upload" accept=".gpkg,.zip" style="display: none;">
+                                </div>
+                                <div id="upload-status" class="status-msg"></div>
+                            </section>
+
+                            <!-- SEÇÃO: BIBLIOTECA DE PROJETOS -->
+                            <section class="sidebar-section project-library-sec">
+                                <div class="section-header-row">
+                                    <h2><i class="fa-solid fa-folder-open icon-blue"></i> Biblioteca</h2>
+                                    <button id="new-project-btn" class="btn btn-primary btn-xs" title="Iniciar vetorização de novo lote">
+                                        <i class="fa-solid fa-plus"></i> Novo
+                                    </button>
+                                </div>
+                                <div class="library-search">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="library-search-input" placeholder="Buscar projetos...">
+                                </div>
+                                <div class="projects-list" id="projects-list">
+                                    <div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> Carregando projetos...</div>
+                                </div>
+                            </section>
+
+                            <!-- SEÇÃO: VETORIZAÇÃO E DESENHO -->
+                            <section class="sidebar-section">
+                                <h2><i class="fa-solid fa-pen-nib icon-blue"></i> Vetorização de Lote</h2>
+                                <div class="draw-tools">
+                                    <button id="start-draw-btn" class="btn btn-secondary w-100">
+                                        <i class="fa-solid fa-draw-polygon"></i> Vetorizar Novo Lote
+                                    </button>
+                                    <button id="manual-coords-btn" class="btn btn-secondary w-100" style="margin-top: 8px;">
+                                        <i class="fa-solid fa-keyboard"></i> Digitar Coordenadas
+                                    </button>
+                                    <div class="draw-active-controls" id="draw-active-controls" style="display: none;">
+                                        <div class="draw-instructions">
+                                            <i class="fa-solid fa-circle-info"></i> Clique no mapa para adicionar vértices. Arraste pontos para ajustar. Clique duas vezes em um ponto para removê-lo.
+                                        </div>
+                                        <div class="btn-group">
+                                            <button id="finish-draw-btn" class="btn btn-success"><i class="fa-solid fa-circle-check"></i> Concluir</button>
+                                            <button id="cancel-draw-btn" class="btn btn-danger"><i class="fa-solid fa-circle-xmark"></i> Cancelar</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- SEÇÃO: CONFIGURAÇÃO DE VÉRTICES -->
+                            <section class="sidebar-section">
+                                <h2><i class="fa-solid fa-sliders icon-blue"></i> Configuração de Vértices</h2>
+                                <div class="form-group">
+                                    <label>Padrão do Rótulo</label>
+                                    <select id="vertex-pattern-select">
+                                        <option value="convencional">Modelo Convencional (P-1, V-1...)</option>
+                                        <option value="incra" selected>Modelo Padrão INCRA/SIGEF</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Tipo de Vértice</label>
+                                    <div class="radio-group">
+                                        <label class="radio-label">
+                                            <input type="radio" name="vertex-type" value="M" checked> M (Marco)
+                                        </label>
+                                        <label class="radio-label">
+                                            <input type="radio" name="vertex-type" value="V"> V (Vértice)
+                                        </label>
+                                        <label class="radio-label">
+                                            <input type="radio" name="vertex-type" value="P"> P (Ponto)
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col">
+                                        <label for="vertex-prefix">Prefixo</label>
+                                        <input type="text" id="vertex-prefix" placeholder="Ex: AAA-" value="AAA-">
+                                    </div>
+                                    <div class="form-group col">
+                                        <label for="vertex-start-num">Início</label>
+                                        <input type="number" id="vertex-start-num" min="1" value="1">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col">
+                                        <label for="vertex-digits">Digitos</label>
+                                        <input type="number" id="vertex-digits" min="1" max="10" value="4">
+                                    </div>
+                                    <div class="form-group col">
+                                        <label for="vertex-suffix">Sufixo</label>
+                                        <input type="text" id="vertex-suffix" placeholder="Ex: -MT" value="">
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- SEÇÃO: DADOS DO MEMORIAL -->
+                            <section class="sidebar-section">
+                                <h2><i class="fa-solid fa-file-signature icon-blue"></i> Dados do Memorial</h2>
+                                <div class="form-row">
+                                    <div class="form-group col">
+                                        <label for="art-input">ART Nº</label>
+                                        <input type="text" id="art-input" placeholder="Ex: 123456" value="">
+                                    </div>
+                                    <div class="form-group col">
+                                        <label for="codigo-credenciado-input">Cód. Credenciado</label>
+                                        <input type="text" id="codigo-credenciado-input" placeholder="Ex: G1P" value="G1P">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="interessado-input">Interessado</label>
+                                    <input type="text" id="interessado-input" placeholder="Ex: Município de Manaus" value="">
+                                </div>
+                                <div class="form-group">
+                                    <label for="proprietario-input">Proprietário/Possuidor</label>
+                                    <input type="text" id="proprietario-input" placeholder="Ex: Secretaria Municipal de Educação" value="">
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col">
+                                        <label for="municipio-input">Município</label>
+                                        <input type="text" id="municipio-input" placeholder="Ex: Manaus" value="">
+                                    </div>
+                                    <div class="form-group col">
+                                        <label for="estado-input">Estado</label>
+                                        <input type="text" id="estado-input" placeholder="Ex: Amazonas" value="">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="profissional-input">Profissional Responsável</label>
+                                    <input type="text" id="profissional-input" placeholder="Ex: Nome do Engenheiro" value="">
+                                </div>
+                                <div class="form-group">
+                                    <label for="crea-input">Registro CREA</label>
+                                    <input type="text" id="crea-input" placeholder="Ex: 123456/D-AM" value="">
+                                </div>
+                                
+                                <!-- NOVOS CAMPOS EXIGIDOS PELA GESTÃO DE PROCESSOS -->
+                                <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 15px 0;">
+                                <h3 style="font-size: 12px; font-family: var(--font-header); text-transform: uppercase; color: var(--text-primary); margin-bottom: 10px;">
+                                    <i class="fa-solid fa-tasks" style="color: var(--accent-blue);"></i> Fluxo Processual
+                                </h3>
+                                <div class="form-group">
+                                    <label for="status-processo-select">Status da Regularização</label>
+                                    <select id="status-processo-select" class="form-select" style="width: 100%; box-sizing: border-box; background: var(--bg-dark); color: #fff; border: 1px solid var(--border-color); border-radius: 4px; padding: 6px; font-size: 12px;">
+                                        <option value="Novo" selected>Novo</option>
+                                        <option value="Em Análise">Em Análise</option>
+                                        <option value="Em Campo">Em Campo</option>
+                                        <option value="Pendente">Pendente</option>
+                                        <option value="Concluído">Concluído</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="prazo-processo-input">Prazo Limite / Validade</label>
+                                    <input type="date" id="prazo-processo-input" class="form-control" style="width: 100%; box-sizing: border-box; background: var(--bg-dark); color: #fff; border: 1px solid var(--border-color); border-radius: 4px; padding: 6px; font-size: 12px;">
+                                </div>
+                                <div class="form-group">
+                                    <label for="responsavel-processo-input">Responsável Interno SEMED</label>
+                                    <input type="text" id="responsavel-processo-input" placeholder="Ex: Divisão de Engenharia" style="width: 100%; box-sizing: border-box; background: var(--bg-dark); color: #fff; border: 1px solid var(--border-color); border-radius: 4px; padding: 6px; font-size: 12px;">
+                                </div>
+                            </section>
+
+                            <!-- SEÇÃO: CÁLCULO PLANIMÉTRICO -->
+                            <section class="sidebar-section">
+                                <h2><i class="fa-solid fa-compass icon-blue"></i> Sentido do Percurso</h2>
+                                <div class="radio-group-button">
+                                    <input type="radio" id="direction-cw" name="calculation-direction" value="CW" checked>
+                                    <label for="direction-cw" class="btn-radio-label"><i class="fa-solid fa-rotate-right"></i> Horário</label>
+                                    
+                                    <input type="radio" id="direction-ccw" name="calculation-direction" value="CCW">
+                                    <label for="direction-ccw" class="btn-radio-label"><i class="fa-solid fa-rotate-left"></i> Anti-Horário</label>
+                                </div>
+                            </section>
+                        </div>
+                    </aside>
+
+                    <!-- ESPAÇO CENTRAL DO MAPA -->
+                    <div class="map-container">
+                        <div id="map"></div>
+                        
+                        <!-- FLOAT INFO: DADOS GERAIS DO LOTE -->
+                        <div class="map-float-info" id="map-float-info">
+                            <div class="float-title">Metadados Espaciais</div>
+                            <div class="float-body">
+                                <div class="info-row">
+                                    <span class="lbl">CRS:</span>
+                                    <span class="val" id="info-crs">Carregando...</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="lbl">Zona UTM:</span>
+                                    <span class="val" id="info-utm-zone">-</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="lbl">Conv. Meridiana:</span>
+                                    <span class="val" id="info-convergence">-</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="lbl">Escala UTM K:</span>
+                                    <span class="val" id="info-scale-factor">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PAINEL INFERIOR RECOLHÍVEL (RELATÓRIOS E DADOS) -->
+                    <footer class="bottom-panel" id="bottom-panel">
+                        <button class="toggle-bottom-btn" id="toggle-bottom-btn" title="Minimizar Relatório">
+                            <i class="fa-solid fa-chevron-down" id="bottom-toggle-icon"></i>
+                        </button>
+                        
+                        <!-- CABEÇALHO DO PAINEL INFERIOR COM RESUMOS E ABAS -->
+                        <div class="panel-header">
+                            <div class="tabs-area">
+                                <button class="tab-btn active" data-tab="tab-planimetry"><i class="fa-solid fa-table-list"></i> Tabela Planimétrica</button>
+                                <button class="tab-btn" data-tab="tab-description"><i class="fa-solid fa-file-contract"></i> Memorial Descritivo</button>
+                            </div>
+                            
+                            <div class="metric-summaries">
+                                <div class="metric-card">
+                                    <span class="metric-lbl">Área do Lote</span>
+                                    <div class="metric-val-group">
+                                        <span class="metric-val" id="sum-area-m2">0,00</span> <span class="metric-unit">m²</span>
+                                        <span class="metric-divider">/</span>
+                                        <span class="metric-val highlight" id="sum-area-ha">0,0000</span> <span class="metric-unit">ha</span>
+                                    </div>
+                                </div>
+                                <div class="metric-card">
+                                    <span class="metric-lbl">Perímetro</span>
+                                    <div class="metric-val-group">
+                                        <span class="metric-val" id="sum-perimeter">0,00</span> <span class="metric-unit">m</span>
+                                    </div>
+                                </div>
+                                <div class="metric-card export-actions-header">
+                                    <div class="export-actions">
+                                        <button class="btn btn-export" id="export-pdf-btn" title="Imprimir Relatório Técnico em PDF">
+                                            <i class="fa-regular fa-file-pdf icon-red"></i> PDF
+                                        </button>
+                                        <button class="btn btn-export" id="export-blueprint-btn" title="Imprimir Planta Planimétrica Técnica (A4 Retrato)">
+                                            <i class="fa-solid fa-map icon-blue"></i> Planta (A4)
+                                        </button>
+                                        <button class="btn btn-export" id="export-csv-btn" title="Exportar tabela para Excel (CSV)">
+                                            <i class="fa-regular fa-file-excel icon-green"></i> CSV
+                                        </button>
+                                        <button class="btn btn-export" id="export-dxf-btn" title="Exportar polígono para CAD (DXF)">
+                                            <i class="fa-solid fa-pencil icon-blue"></i> DXF
+                                        </button>
+                                        <button class="btn btn-export" id="export-kml-btn" title="Exportar para Google Earth (KML)">
+                                            <i class="fa-solid fa-earth-americas icon-green"></i> KML
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CONTEÚDO DAS ABAS INTERNAS DO PAINEL -->
+                        <div class="panel-body">
+                            
+                            <!-- ABA INTERNA 1: TABELA PLANIMÉTRICA -->
+                            <div class="tab-content active" id="tab-planimetry">
+                                <div class="table-container">
+                                    <table class="planimetry-table" id="planimetry-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 120px;">Estação (Vértice)</th>
+                                                <th style="width: 150px;">Coordenada E (X)</th>
+                                                <th style="width: 150px;">Coordenada N (Y)</th>
+                                                <th style="width: 160px;">Latitude (Decimal)</th>
+                                                <th style="width: 160px;">Longitude (Decimal)</th>
+                                                <th style="width: 120px;">Azimute (GMS)</th>
+                                                <th style="width: 110px;">Distância (m)</th>
+                                                <th>Confrontante do Trecho</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Preenchido dinamicamente -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- ABA INTERNA 2: MEMORIAL DESCRITIVO -->
+                            <div class="tab-content" id="tab-description">
+                                <div class="description-container">
+                                    <div class="desc-actions">
+                                        <span class="desc-info-lbl"><i class="fa-solid fa-circle-info"></i> O texto abaixo é gerado automaticamente com base nos seus dados e confrontantes. Você pode copiar ou editá-lo livremente.</span>
+                                        <button class="btn btn-secondary btn-sm" id="copy-desc-btn"><i class="fa-regular fa-copy"></i> Copiar Texto</button>
+                                    </div>
+                                    <textarea id="memorial-text-area" class="memorial-textarea" placeholder="O Memorial Descritivo será gerado aqui..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </footer>
+                </main>
+            </div>
+
+            <!-- ABA 4: GESTÃO DE PROCESSOS CONSOLIDADA -->
+            <div class="tab-pane" id="tab-processes">
+                <div class="processes-container">
+                    <header class="processes-header">
+                        <h2><i class="fa-solid fa-list-check"></i> Controle de Processos de Regularização Fundiária</h2>
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="process-search-input" placeholder="Buscar por escola, rótulo ou RT...">
+                        </div>
+                    </header>
+
+                    <div class="table-card-container">
+                        <table class="processes-table" id="processes-table">
+                            <thead>
+                                <tr>
+                                    <th>Imóvel / Escola</th>
+                                    <th style="width: 120px;">Código / Rótulo</th>
+                                    <th>Responsável RT</th>
+                                    <th style="width: 120px;">ART</th>
+                                    <th style="width: 140px;">Área Total</th>
+                                    <th style="width: 140px;">Status</th>
+                                    <th style="width: 130px;">Prazo Limite</th>
+                                    <th style="width: 100px; text-align: center;">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="processes-tbody">
+                                <!-- Gerado dinamicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div> <!-- Fim de main-content-wrapper -->
+        
+        <!-- OVERLAYS: MODAIS OU TELAS DE DIÁLOGO (MANTIDOS NO CORPO GERAL) -->
+        <div class="modal-overlay" id="save-project-modal" style="display: none;">
+            <div class="modal-box">
+                <div class="modal-header">
+                    <h3><i class="fa-solid fa-floppy-disk"></i> Salvar Novo Projeto</h3>
+                    <button class="close-modal-btn" id="close-modal-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="modal-project-name">Nome do Imóvel Escolar</label>
+                        <input type="text" id="modal-project-name" placeholder="Ex: Escola Municipal Maria Quitéria">
+                    </div>
+                    <div class="form-group">
+                        <label for="modal-project-label">Código / Rótulo</label>
+                        <input type="text" id="modal-project-label" placeholder="Ex: EMMQ-01">
+                    </div>
+                    <div class="form-group">
+                        <label for="modal-project-address">Endereço / Localização</label>
+                        <input type="text" id="modal-project-address" placeholder="Ex: Av. Principal, Bairro Centro, Fuso 21S">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" id="modal-cancel-btn">Cancelar</button>
+                    <button class="btn btn-primary" id="modal-save-btn">Salvar GeoPackage</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MODAL DIDÁTICO: INSERÇÃO MANUAL DE COORDENADAS -->
+        <div class="modal-overlay" id="manual-coords-modal" style="display: none;">
+            <div class="modal-box" style="max-width: 750px;">
+                <div class="modal-header">
+                    <h3><i class="fa-solid fa-keyboard"></i> Inserir Coordenadas Manualmente</h3>
+                    <button class="close-modal-btn" id="close-manual-coords-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <!-- Informações Básicas do Lote -->
+                    <div class="form-row">
+                        <div class="form-group col" style="flex: 2;">
+                            <label for="mc-project-name">Imóvel / Escola</label>
+                            <input type="text" id="mc-project-name" placeholder="Ex: Escola Municipal Maria Quitéria" value="Novo Lote Manual">
+                        </div>
+                        <div class="form-group col" style="flex: 1;">
+                            <label for="mc-project-label">Código / Rótulo</label>
+                            <input type="text" id="mc-project-label" placeholder="Ex: EMMQ-01" value="LOTE-M1">
+                        </div>
+                        <div class="form-group col" style="flex: 1;">
+                            <label for="mc-coord-type">Tipo Coordenada</label>
+                            <select id="mc-coord-type">
+                                <option value="UTM" selected>UTM (E, N)</option>
+                                <option value="GEO">Geográficas (Lat, Lng)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row" id="mc-utm-settings-row">
+                        <div class="form-group col">
+                            <label for="mc-utm-zone">Fuso UTM</label>
+                            <select id="mc-utm-zone">
+                                <option value="18">Zona 18</option>
+                                <option value="19">Zona 19</option>
+                                <option value="20">Zona 20</option>
+                                <option value="21" selected>Zona 21 (Padrão Manaus)</option>
+                                <option value="22">Zona 22</option>
+                                <option value="23">Zona 23</option>
+                                <option value="24">Zona 24</option>
+                                <option value="25">Zona 25</option>
+                            </select>
+                        </div>
+                        <div class="form-group col">
+                            <label for="mc-utm-hemisphere">Hemisfério</label>
+                            <select id="mc-utm-hemisphere">
+                                <option value="S" selected>Sul (S)</option>
+                                <option value="N">Norte (N)</option>
+                            </select>
+                        </div>
+                        <div class="form-group col" style="flex: 2;">
+                            <label for="mc-project-address">Endereço / Localização</label>
+                            <input type="text" id="mc-project-address" placeholder="Endereço da escola" value="Manaus - AM">
+                        </div>
+                    </div>
+
+                    <!-- Abas internas do Modal -->
+                    <div class="modal-tabs" style="display: flex; gap: 10px; margin-top: 15px; margin-bottom: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 5px;">
+                        <button class="modal-tab-btn active" id="mc-tab-paste-btn" style="background: none; border: none; color: var(--text-primary); border-bottom: 2px solid var(--button-primary); padding: 5px 10px; font-weight: 600; cursor: pointer; transition: 0.2s;">
+                            <i class="fa-solid fa-paste"></i> Colar do Excel / Texto
+                        </button>
+                        <button class="modal-tab-btn" id="mc-tab-table-btn" style="background: none; border: none; color: var(--text-secondary); padding: 5px 10px; cursor: pointer; transition: 0.2s;">
+                            <i class="fa-solid fa-list-check"></i> Preenchimento Manual
+                        </button>
+                    </div>
+
+                    <!-- Aba A: Texto/Área de Colagem -->
+                    <div class="modal-tab-content" id="mc-tab-paste-content">
+                        <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.4;">
+                            <i class="fa-solid fa-lightbulb" style="color: #58a6ff;"></i> Copie as colunas do seu Excel e cole abaixo. Aceita separadores por Tabulação ou Vírgula.
+                            <br><strong>Ordem das colunas:</strong> Nome Vértice, Coordenada X (E ou Lng), Coordenada Y (N ou Lat), Confrontante.
+                            <br>Exemplo UTM: <code style="background: rgba(255,255,255,0.05); padding: 1px 4px; border-radius: 3px; font-family: monospace;">M-1  182345.67  9682134.56  Rua das Flores</code>
+                        </div>
+                        <textarea id="mc-paste-textarea" style="width: 100%; height: 180px; background: var(--bg-dark); color: #f0f6fc; border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; font-family: monospace; font-size: 12px; resize: vertical; outline: none; box-sizing: border-box;" placeholder="Cole seus dados aqui..."></textarea>
+                    </div>
+
+                    <!-- Aba B: Tabela Dinâmica -->
+                    <div class="modal-tab-content" id="mc-tab-table-content" style="display: none;">
+                        <div class="table-actions-row" style="margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 11px; color: var(--text-secondary);">Preencha individualmente as estações do lote:</span>
+                            <button id="mc-add-row-btn" class="btn btn-primary btn-xs" style="padding: 2px 8px; font-size: 10px;"><i class="fa-solid fa-plus"></i> Adicionar Vértice</button>
+                        </div>
+                        <div style="max-height: 180px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-dark);">
+                            <table class="planimetry-table" id="mc-vertices-table" style="margin-top: 0; width: 100%;">
+                                <thead style="position: sticky; top: 0; z-index: 5;">
+                                    <tr>
+                                        <th style="width: 100px; padding: 6px 10px; font-size: 10px;">Vértice</th>
+                                        <th style="width: 140px; padding: 6px 10px; font-size: 10px;" id="mc-th-x">Easting (X)</th>
+                                        <th style="width: 140px; padding: 6px 10px; font-size: 10px;" id="mc-th-y">Northing (Y)</th>
+                                        <th style="padding: 6px 10px; font-size: 10px;">Confrontante</th>
+                                        <th style="width: 50px; padding: 6px 10px; text-align: center; font-size: 10px;">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="mc-vertices-tbody">
+                                    <!-- Inserido via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" id="mc-cancel-btn">Cancelar</button>
+                    <button class="btn btn-success" id="mc-project-btn"><i class="fa-solid fa-rocket"></i> Projetar Planimetria</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- EDITOR DE PLANTA A4 -->
+        <div id="blueprint-editor-overlay" class="modal-overlay" style="display:none;">
+            <div id="blueprint-editor">
+                <div id="blueprint-editor-header">
+                    <div class="bp-title"><i class="fa-solid fa-map"></i> Editor de Planta A4</div>
+                    <button class="bp-close-btn" id="bp-close-btn" title="Fechar"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="blueprint-editor-toolbar">
+                    <div class="bp-control-group">
+                        <label>Base:</label>
+                        <select id="bp-basemap-select">
+                            <option value="vector">Vetorial Limpa</option>
+                            <option value="google">Satélite Google</option>
+                            <option value="esri">Satélite ESRI</option>
+                        </select>
+                    </div>
+
+                    <div class="bp-control-group">
+                        <label>Orientação:</label>
+                        <select id="bp-orientation-select">
+                            <option value="portrait" selected>Retrato</option>
+                            <option value="landscape">Paisagem</option>
+                        </select>
+                    </div>
+                    <div class="bp-control-group bp-scale-info">
+                        <span class="bp-scale-label">Escala aprox.:</span>
+                        <span id="bp-scale-display">1:—</span>
+                    </div>
+                    <div class="bp-control-group bp-hint">
+                        <i class="fa-solid fa-circle-info"></i> Ajuste o enquadramento do lote arrastando/zoomando
+                    </div>
+                </div>
+                <div id="bp-map-wrap">
+                    <div id="bp-map"></div>
+                    <!-- Seta de norte sobreposta no mapa -->
+                    <div id="bp-north-arrow-overlay">
+                        <svg id="bp-north-svg" viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg"></svg>
+                    </div>
+                </div>
+                <div id="blueprint-editor-footer">
+                    <button class="btn btn-secondary" id="bp-cancel-btn">Cancelar</button>
+                    <button class="btn btn-primary" id="bp-download-btn">
+                        <i class="fa-solid fa-file-pdf"></i> Baixar PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CARIMBO TÉCNICO HORIZONTAL DA PLANTA IMPRESSA -->
+        <div id="print-blueprint-stamp">
+            <div class="stamp-row header-row">
+                <div class="stamp-col title-block">
+                    <div class="stamp-system">PROJETO PLANIMÉTRICO</div>
+                    <div class="stamp-title">PLANTA TÉCNICA PLANIMÉTRICA</div>
+                    <div class="stamp-sub">Secretaria Municipal de Educação • Geoprocessamento</div>
+                </div>
+                <div class="stamp-col rt-block">
+                    <div class="stamp-label">Responsável Técnico</div>
+                    <div class="stamp-RT-val" id="stamp-RT">Carregando...</div>
+                    <div class="stamp-label" style="margin-top: 4px;">CREA / Código</div>
+                    <div class="stamp-RT-sub" id="stamp-CREA">Carregando...</div>
+                </div>
+            </div>
+            <div class="stamp-row">
+                <div class="stamp-col flex-2">
+                    <div class="stamp-label">Imóvel / Escola</div>
+                    <div class="stamp-value" id="stamp-school-name">Carregando...</div>
+                </div>
+                <div class="stamp-col">
+                    <div class="stamp-label">Código / Rótulo</div>
+                    <div class="stamp-value" id="stamp-project-label">Carregando...</div>
+                </div>
+                <div class="stamp-col">
+                    <div class="stamp-label">Data</div>
+                    <div class="stamp-value" id="stamp-date">Carregando...</div>
+                </div>
+            </div>
+            <div class="stamp-row">
+                <div class="stamp-col flex-2">
+                    <div class="stamp-label">Endereço / Localização</div>
+                    <div class="stamp-value" id="stamp-address">Carregando...</div>
+                </div>
+                <div class="stamp-col">
+                    <div class="stamp-label">Interessado / Proprietário</div>
+                    <div class="stamp-value" id="stamp-owner">Carregando...</div>
+                </div>
+            </div>
+            <div class="stamp-row metrics-row">
+                <div class="stamp-col highlight-col">
+                    <div class="stamp-label">Área Quadrada</div>
+                    <div class="stamp-value metrics-value"><span id="stamp-area-m2">-</span> m²</div>
+                </div>
+                <div class="stamp-col highlight-col">
+                    <div class="stamp-label">Área em Hectares</div>
+                    <div class="stamp-value metrics-value"><span id="stamp-area-ha">-</span> ha</div>
+                </div>
+                <div class="stamp-col highlight-col">
+                    <div class="stamp-label">Perímetro Mapeado</div>
+                    <div class="stamp-value metrics-value"><span id="stamp-perimeter">-</span> m</div>
+                </div>
+                <div class="stamp-col">
+                    <div class="stamp-label">Datum / Meridiano Central</div>
+                    <div class="stamp-value" style="font-size: 11px;">SIRGAS 2000 / MC <span id="stamp-mc">-</span>° WGr</div>
+                </div>
+                <div class="stamp-col">
+                    <div class="stamp-label">Fuso UTM / K / Conv.</div>
+                    <div class="stamp-value" style="font-size: 10px;">Zona <span id="stamp-zone">-</span> | K: <span id="stamp-k">-</span> | <span id="stamp-conv">-</span></div>
+                </div>
+            </div>
+        </div>
+
+    </div> <!-- Fim de app-container -->
+
+    <!-- Leaflet JS -->
+    <script src="leaflet/leaflet.js"></script>
+
+    <!-- Apache ECharts via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+
+    <!-- Bibliotecas de geração de PDF da Planta A4 (carregadas sob demanda) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- App Logic script -->
+    <script src="script.js?v=12.2"></script>
+</body>
+</html>

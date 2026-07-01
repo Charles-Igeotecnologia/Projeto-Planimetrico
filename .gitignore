@@ -1,0 +1,77 @@
+# ============================================================
+#  .gitignore — Projeto Planimétrico (SEMED)
+# ============================================================
+
+# ----- Dados vetoriais (GeoPackage / dados de trabalho) -----
+# Os arquivos .gpkg são dados de trabalho (lotes vetorizados), não código-fonte.
+# A pasta "01 VETORES/" é preservada via .gitkeep, mas seu conteúdo fica local.
+*.gpkg
+*.gpkg-wal
+*.gpkg-shm
+*.gpkg-journal
+*.db
+*.sqlite
+*.sqlite3
+
+# ----- Python -----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ----- Ambientes virtuais -----
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.venv/
+
+# ----- Variáveis de ambiente / segredos -----
+.env
+.env.local
+.env.*.local
+
+# ----- Editores / IDE -----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+
+# ----- Sistema operacional -----
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+$RECYCLE.BIN/
+
+# ----- Logs / temporários -----
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+
+# ----- Arquivos de saída gerados pelo app (PDF, exportações) -----
+# (descomente se quiser ignorar exportações na raiz)
+# Planta_*.pdf
+# *_memorial.txt

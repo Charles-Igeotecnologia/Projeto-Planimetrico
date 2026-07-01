@@ -1,0 +1,7 @@
+# Esta pasta armazena os GeoPackages (.gpkg) com os lotes vetorizados.
+#
+# Os arquivos .gpkg são ignorados pelo .gitignore (são dados de trabalho, não
+# código-fonte). Coloque aqui os seus arquivos .gpkg para que o app.py os
+# reconheça automaticamente.
+#
+# O caminho padrão pode ser sobrescrito pela variável de ambiente GEODATA_DIR.

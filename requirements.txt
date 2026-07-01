@@ -1,0 +1,14 @@
+# ============================================================
+#  Dependencias do backend (app.py) - GeoEscola Planimetria
+# ============================================================
+# Geoprocessamento e I/O espacial
+geopandas>=0.14
+shapely>=2.0
+pyproj>=3.6
+# Backend de leitura/escrita de GeoPackage (.gpkg). pyogrio e o motor
+# padrao e recomendado pelo GeoPandas nas versoes recentes; fiona fica
+# como alternativa compativel.
+pyogrio>=0.9
+fiona>=1.9
+# NumPy e dependencia transversal do GeoPandas; fixamos apenas o minimo.
+numpy>=1.24
